@@ -1,89 +1,70 @@
-const express = require('express');
 const path = require('path');
-const { ObjectId } = require('mongodb');
-const { connectDB, photos } = require('./db');
-const { startBot } = require('./bot');
+const express = require('express');
+const mongoose = require('mongoose');
 const config = require('./config');
+const Photo = require('./models/Photo');
+const { startAdminBot } = require('./bot/admin-bot');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
-
-let dbReady = false;
-connectDB()
-  .then(() => {
-    dbReady = true;
-    console.log('MongoDB connected.');
-    startBot();
-  })
-  .catch((err) => console.error('MongoDB connection failed:', err.message));
-
-// Serve static assets (css, js, images) from /public
+app.disable('x-powered-by');
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Gallery: list of photos saved from the Telegram bot, newest first.
-app.get('/api/photos', async (req, res) => {
-  if (!dbReady) return res.status(503).json({ error: 'Gallery is unavailable right now.' });
-  try {
-    const docs = await photos()
-      .find({}, { projection: { fileId: 0, fileUniqueId: 0 } })
-      .sort({ createdAt: -1 })
-      .toArray();
-    res.json(
-      docs.map((d) => ({
-        id: d._id.toString(),
-        caption: d.caption || '',
-        width: d.width,
-        height: d.height,
-        createdAt: d.createdAt,
-        url: `/api/photos/${d._id.toString()}/image`,
-      }))
-    );
-  } catch (err) {
-    console.error('Failed to list photos:', err);
-    res.status(500).json({ error: 'Could not load photos right now.' });
-  }
+const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+// Settings for the public page.
+app.get('/api/site', (req, res) => {
+  res.json({
+    name: config.herName,
+    greeting: config.greeting,
+    note: config.loveNote,
+    signature: config.signature,
+  });
 });
 
-// Serves one photo. The image lives on Telegram, so we fetch it through the bot API.
-app.get('/api/photos/:id/image', async (req, res) => {
-  if (!dbReady) return res.status(503).end();
-  const token = config.TELEGRAM_BOT_TOKEN;
-  if (!token) return res.status(503).end();
-  try {
-    const doc = await photos().findOne({ _id: new ObjectId(req.params.id) });
-    if (!doc) return res.status(404).end();
+// The gallery list, oldest first so the story reads in order.
+app.get('/api/photos', wrap(async (req, res) => {
+  const photos = await Photo.find({})
+    .select('caption date createdAt')
+    .sort({ createdAt: 1, _id: 1 })
+    .lean();
+  res.json(
+    photos.map((p) => ({
+      id: String(p._id),
+      caption: p.caption,
+      date: p.date,
+      url: `/api/photos/${p._id}/image`,
+    }))
+  );
+}));
 
-    const infoRes = await fetch(
-      `https://api.telegram.org/bot${token}/getFile?file_id=${encodeURIComponent(doc.fileId)}`
-    );
-    const info = await infoRes.json();
-    if (!info.ok) return res.status(502).end();
+// Streams one photograph's bytes from MongoDB.
+app.get('/api/photos/:id/image', wrap(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).end();
+  const photo = await Photo.findById(req.params.id).select('+data contentType');
+  if (!photo) return res.status(404).end();
+  res.set('Content-Type', photo.contentType);
+  res.set('Cache-Control', 'public, max-age=86400');
+  res.send(photo.data);
+}));
 
-    const fileRes = await fetch(`https://api.telegram.org/file/bot${token}/${info.result.file_path}`);
-    if (!fileRes.ok) return res.status(502).end();
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 
-    const buf = Buffer.from(await fileRes.arrayBuffer());
-    res.set('Content-Type', fileRes.headers.get('content-type') || 'image/jpeg');
-    res.set('Cache-Control', 'public, max-age=86400');
-    res.send(buf);
-  } catch (err) {
-    if (err.name === 'BSONError' || err.message.includes('ObjectId')) return res.status(404).end();
-    console.error('Failed to serve photo:', err);
-    res.status(500).end();
-  }
+// Any other page request gets the single-page shell.
+app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Something went wrong on the server. Please try again.' });
 });
 
-// The flowers & gardens page
-app.get('/gardens', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'gardens.html'));
-});
+async function start() {
+  await mongoose.connect(config.mongodbUri, { serverSelectionTimeoutMS: 10000 });
+  console.log('Connected to MongoDB.');
+  app.listen(config.port, () => console.log(`Gallery is live at http://localhost:${config.port}`));
+  startAdminBot(config);
+}
 
-// Every other route hands back the single-page app; its own router
-// (public/js/app.js) decides, from the URL hash, what to show.
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-app.listen(PORT, () => {
-  console.log(`KAIII is live at http://localhost:${PORT}`);
+start().catch((err) => {
+  console.error('Could not connect to MongoDB:', err.message);
+  process.exit(1);
 });
