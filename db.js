@@ -22,4 +22,9 @@ function photos() {
   return db.collection('photos');
 }
 
-module.exports = { connectDB, photos };
+// The one letter for her, stored under _id 'main'.
+function letters() {
+  return db.collection('letters');
+}
+
+module.exports = { connectDB, photos, letters };

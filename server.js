@@ -1,7 +1,8 @@
 const express = require('express');
 const path = require('path');
+const crypto = require('crypto');
 const { ObjectId } = require('mongodb');
-const { connectDB, photos } = require('./db');
+const { connectDB, photos, letters } = require('./db');
 const { startBot } = require('./bot');
 const config = require('./config');
 
@@ -17,8 +18,14 @@ connectDB()
   })
   .catch((err) => console.error('MongoDB connection failed:', err.message));
 
+// Lets the letter page send its text as JSON.
+app.use(express.json({ limit: '100kb' }));
+
 // Serve static assets (css, js, images) from /public
 app.use(express.static(path.join(__dirname, 'public')));
+
+// A missing css or js file should fail with 404, not return the HTML page.
+app.use(['/css', '/js'], (req, res) => res.status(404).end());
 
 // Gallery: list of photos saved from the Telegram bot, newest first.
 app.get('/api/photos', async (req, res) => {
@@ -71,6 +78,53 @@ app.get('/api/photos/:id/image', async (req, res) => {
     console.error('Failed to serve photo:', err);
     res.status(500).end();
   }
+});
+
+// ---- The letter for her ----
+
+// Compares the password in constant time. Set LETTER_PASSWORD in config.js
+// (or as an environment variable). If it is empty, writing is switched off.
+function letterPasswordOk(given) {
+  const expected = process.env.LETTER_PASSWORD || config.LETTER_PASSWORD || '';
+  if (!expected || typeof given !== 'string') return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// Anyone can read the letter (the gift shows it). Plain text, same format as letter.txt.
+app.get('/api/letter', async (req, res) => {
+  if (dbReady) {
+    try {
+      const doc = await letters().findOne({ _id: 'main' });
+      if (doc) return res.type('text/plain; charset=utf-8').send(doc.text);
+    } catch (err) {
+      console.error('Failed to read letter:', err);
+    }
+  }
+  res.status(404).end();
+});
+
+// Only someone with the password can save a new letter.
+app.post('/api/letter', async (req, res) => {
+  const expected = process.env.LETTER_PASSWORD || config.LETTER_PASSWORD || '';
+  if (!expected) return res.status(503).json({ error: 'Writing is off. Set LETTER_PASSWORD in config.js first.' });
+  if (!dbReady) return res.status(503).json({ error: 'The database is not connected yet. Try again in a moment.' });
+  if (!letterPasswordOk(req.body && req.body.password)) return res.status(401).json({ error: 'Wrong password.' });
+  const text = req.body && typeof req.body.text === 'string' ? req.body.text : '';
+  if (!text.trim()) return res.status(400).json({ error: 'The letter is empty. Write something first.' });
+  try {
+    await letters().updateOne({ _id: 'main' }, { $set: { text, updatedAt: new Date() } }, { upsert: true });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Failed to save letter:', err);
+    res.status(500).json({ error: 'Could not save the letter. Please try again.' });
+  }
+});
+
+// The page where you write the letter (not linked from the gallery).
+app.get('/write', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'write.html'));
 });
 
 // The flowers & gardens page

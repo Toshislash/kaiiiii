@@ -47,3 +47,14 @@ Controls: Space pauses, H hides the title, S saves a PNG, and the arrow keys or 
 - `python-originals/`: the original Python/Pygame code. It isn't served on the website and can be run separately (see each folder's README).
 
 The web scenes are re-creations, not line-by-line ports. They keep each original's palette, timing, and mood, but use canvas drawing instead of ASCII glyphs and NumPy.
+
+## Christmas letter (the gift before the gallery)
+
+Write the letter on the website at `/write` (for example http://localhost:3000/write). Set a password first:
+
+1. In `config.js`, set `LETTER_PASSWORD` to a password only you know. Leave it blank to keep writing off.
+2. Open `/write`, type the letter, enter the password, and press Save.
+
+The letter is saved in MongoDB (collection `letters`). Start the first line with `To: Name` to greet her by name. Leave an empty line between paragraphs, and lines starting with `#` are ignored. The gift shows once per browser. Add `?gift` to the address to see it again.
+
+`public/letter.txt` is only a backup, used if the database can't be reached.

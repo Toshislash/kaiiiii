@@ -10,4 +10,7 @@ module.exports = {
   // Your numeric Telegram user ID (get it from @userinfobot).
   // Only this account can add photos.
   OWNER_TELEGRAM_ID: 'PASTE_YOUR_TELEGRAM_ID_HERE',
+
+  // Password for writing the letter on /write. Leave blank to keep writing off.
+  LETTER_PASSWORD: '',
 };
