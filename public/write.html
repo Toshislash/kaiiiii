@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Write her letter</title>
+<meta name="theme-color" content="#3c1420">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh; padding:40px 16px;
+    font-family:'Jost',sans-serif; color:#f3e4cf;
+    background:radial-gradient(ellipse at 50% 20%, #5c1f2e, #2c1118 60%, #140508 100%);
+  }
+  .wrap{max-width:680px; margin:0 auto;}
+  h1{font-family:'Playfair Display',serif; font-style:italic; font-weight:400; font-size:clamp(2rem,6vw,2.6rem); margin:0 0 8px; color:#faf3e8;}
+  .note{font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.12rem; line-height:1.5; opacity:.88; margin:0 0 22px;}
+  textarea{
+    display:block; width:100%; min-height:380px; padding:20px; border-radius:18px; resize:vertical;
+    border:1px solid rgba(243,228,207,.3); background:rgba(250,243,232,.97); color:#3a2420;
+    font:1.15rem/1.6 'Cormorant Garamond',serif;
+  }
+  textarea:focus{outline:2px solid #caa15a; outline-offset:2px;}
+  .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:16px;}
+  input[type=password]{
+    flex:1; min-width:200px; padding:13px 18px; border-radius:999px;
+    border:1px solid rgba(243,228,207,.3); background:rgba(20,5,8,.45); color:#f3e4cf;
+    font:1rem 'Jost',sans-serif;
+  }
+  button{
+    background:#c93d4d; color:#faf3e8; border:0; border-radius:999px; padding:13px 28px; cursor:pointer;
+    font:.8rem 'Jost',sans-serif; letter-spacing:.2em; text-transform:uppercase;
+    box-shadow:0 10px 24px rgba(0,0,0,.35);
+  }
+  button:hover{background:#d24b5d;}
+  button:disabled{opacity:.6; cursor:wait;}
+  #status{min-height:1.5em; margin:16px 0 0; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.15rem;}
+  .ok{color:#caa15a;} .bad{color:#f3a4a4;}
+  .links{margin-top:24px; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1rem;}
+  .links a{color:#e7c9a8;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Write her letter</h1>
+  <p class="note">
+    Write it here and press Save. When she opens the gift, she reads this letter.
+    Put <em>To: Her name</em> on the first line to greet her by name, and leave an empty line between paragraphs.
+    Lines starting with # are ignored.
+  </p>
+
+  <textarea id="text" placeholder="To: Mia&#10;&#10;Merry Christmas. I wanted to give you more than a card..."></textarea>
+
+  <div class="row">
+    <input id="pw" type="password" placeholder="Your letter password" autocomplete="current-password">
+    <button id="save" type="button">Save letter</button>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <p class="links"><a href="/">Back to the gallery</a> &middot; <a href="/?gift">Preview the gift</a></p>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const say = (msg, cls) => { const s = $('status'); s.textContent = msg; s.className = cls || ''; };
+
+  // Show the letter that is already saved, so you can keep editing it
+  fetch('/api/letter', { cache: 'no-store' })
+    .then((r) => (r.ok ? r.text() : ''))
+    .then((t) => { if (t) $('text').value = t; })
+    .catch(() => {});
+
+  $('save').addEventListener('click', async () => {
+    const btn = $('save');
+    btn.disabled = true;
+    say('Saving...');
+    try {
+      const r = await fetch('/api/letter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: $('pw').value, text: $('text').value }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok) say('Saved. She will see this letter when she opens the gift.', 'ok');
+      else say(data.error || 'Could not save the letter.', 'bad');
+    } catch (e) {
+      say('Could not reach the server. Check your connection and try again.', 'bad');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

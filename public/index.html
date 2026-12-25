@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Gallery</title>
+<meta name="description" content="Our photo gallery. Every moment, kept in bloom.">
+<meta name="theme-color" content="#3c1420">
+<meta property="og:title" content="Our Gallery">
+<meta property="og:description" content="Every moment, kept in bloom.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233c1420'/%3E%3Cpath d='M16 6c3 4 3 8 0 12-3-4-3-8 0-12Z' fill='%23f3e4cf'/%3E%3Cpath d='M16 10c4 1 6 4 6 8-4-1-6-4-6-8Z' fill='%23caa15a'/%3E%3Cpath d='M16 10c-4 1-6 4-6 8 4-1 6-4 6-8Z' fill='%23caa15a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/gallery.css">
+<link rel="stylesheet" href="/css/gift.css">
+</head>
+<body>
+
+<div class="gift" id="gift" role="dialog" aria-modal="true" aria-label="A Christmas gift for you">
+  <canvas id="giftSnow" aria-hidden="true"></canvas>
+  <button class="gift-skip" id="giftSkip" type="button">Skip</button>
+  <div class="gift-stage" id="giftStage">
+    <h2 class="gift-title">A little something for you</h2>
+    <button class="gift-box" id="giftBox" type="button" aria-label="Open your gift">
+      <span class="gift-bow" aria-hidden="true"></span>
+      <span class="gift-lid" aria-hidden="true"></span>
+      <span class="gift-body" aria-hidden="true"></span>
+      <span class="gift-ribbon-v" aria-hidden="true"></span>
+      <span class="gift-ribbon-h" aria-hidden="true"></span>
+    </button>
+    <p class="gift-hint" id="giftHint">Tap to open</p>
+  </div>
+  <article class="gift-letter" id="giftLetter" hidden>
+    <p class="gift-to" id="giftTo"></p>
+    <div id="giftText"></div>
+    <p class="gift-sign" id="giftSign"></p>
+    <button class="gift-go" id="giftGo" type="button">Open our gallery &rarr;</button>
+  </article>
+</div>
+
+<canvas id="gl"></canvas>
+<div class="bg-tint"></div>
+<div class="vignette"></div>
+
+<nav class="topnav">
+  <button class="brand" id="brandBtn">Our Gallery</button>
+  <div class="nav-actions">
+    <a class="nav-link" href="/gardens">Gardens</a>
+    <a class="nav-link" href="/bloom.html">Bloom</a>
+    <a class="nav-link" href="/ascii-lilies.html">ASCII Lilies</a>
+    <button class="theme-toggle" id="themeBtn" aria-label="Toggle theme">◐</button>
+  </div>
+</nav>
+
+<main>
+<section id="view-gallery" class="section gallery-section">
+  <header class="gallery-header">
+    <div class="gallery-eyebrow">A little collection of us</div>
+    <h1>Our Gallery</h1>
+    <p class="gallery-sub">Every moment, kept in bloom.</p>
+    <div class="gallery-count hidden" id="galleryCount"></div>
+    <div class="bloom-links">
+      <a href="/bloom.html">View the Bloom Full-Screen &rarr;</a>
+      <a href="/gardens">Explore the Gardens &rarr;</a>
+      <a href="/ascii-lilies.html">Watch the ASCII Lilies &rarr;</a>
+    </div>
+  </header>
+
+  <div class="gallery-grid" id="galleryGrid" aria-live="polite"></div>
+  <p id="galleryEmpty" class="gallery-empty hidden">
+    <span class="heart">♡</span>
+    No photos yet. Send one to the bot and it will appear here.
+  </p>
+  <footer class="gallery-footer">Made with love, one photo at a time.</footer>
+</section>
+</main>
+
+<div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <div class="lb-counter" id="lbCounter"></div>
+  <button class="lb-btn lb-close" id="lbClose" aria-label="Close">&times;</button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous photo">&lsaquo;</button>
+  <img id="lbImg" alt="">
+  <button class="lb-btn lb-next" id="lbNext" aria-label="Next photo">&rsaquo;</button>
+  <div id="lbCap"></div>
+</div>
+
+<script src="/js/app.js" defer></script>
+<script src="/js/bloom-bg.js" defer></script>
+<script src="/js/gift.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gardens · Our Gallery</title>
+<meta name="description" content="Living flower and garden scenes drawn in light and code.">
+<meta name="theme-color" content="#3c1420">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233c1420'/%3E%3Cpath d='M16 6c3 4 3 8 0 12-3-4-3-8 0-12Z' fill='%23f3e4cf'/%3E%3Cpath d='M16 10c4 1 6 4 6 8-4-1-6-4-6-8Z' fill='%23caa15a'/%3E%3Cpath d='M16 10c-4 1-6 4-6 8 4-1 6-4 6-8Z' fill='%23caa15a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/gallery.css">
+<link rel="stylesheet" href="/css/gardens.css">
+</head>
+<body class="garden-page">
+
+<nav class="topnav">
+  <a class="brand" href="/">Our Gallery</a>
+  <div class="nav-actions">
+    <a class="nav-link" href="/">Photos</a>
+    <a class="nav-link is-current" href="/gardens">Gardens</a>
+    <a class="nav-link" href="/bloom.html">Bloom</a>
+    <button class="theme-toggle" id="themeBtn" aria-label="Toggle theme">◐</button>
+  </div>
+</nav>
+
+<main class="garden-main">
+  <header class="gallery-header">
+    <div class="gallery-eyebrow">Flowers &amp; gardens</div>
+    <h1>The Gardens</h1>
+    <p class="gallery-sub">Living scenes, drawn in light and code. Each one loops seamlessly.</p>
+  </header>
+
+  <div class="scene-tabs" id="sceneTabs" role="tablist" aria-label="Choose a scene"></div>
+
+  <section class="stage-wrap" aria-label="Animated garden scene">
+    <canvas id="stage"></canvas>
+    <div class="stage-title" id="stageTitle">
+      <div class="kicker" id="sKick"></div>
+      <h2 id="sTitle"></h2>
+      <p id="sDesc"></p>
+    </div>
+    <div class="stage-controls">
+      <button type="button" id="playBtn">Pause</button>
+      <button type="button" id="titleBtn">Hide title</button>
+      <button type="button" id="saveBtn">Save PNG</button>
+    </div>
+    <div class="stage-hint">Space pause · H title · S save · ← → or 1–5 switch scene</div>
+  </section>
+
+  <section class="originals">
+    <div class="gallery-eyebrow">The collection</div>
+    <h2>From the Python originals</h2>
+    <p class="originals-intro">These web scenes are built from the Python creative coding collection. The original Pygame code and its details are on GitHub.</p>
+    <div class="orig-grid" id="origGrid"></div>
+  </section>
+
+  <footer class="gallery-footer">Animations inspired by the pythonwsumy creative coding collection.</footer>
+</main>
+
+<script type="module" src="/js/gardens/main.js"></script>
+</body>
+</html>
